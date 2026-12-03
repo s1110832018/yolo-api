@@ -6,7 +6,7 @@ import io
 
 app = Flask(__name__)
 CORS(app)
-model = YOLO("yolov8n-worldv2.pt")
+model = YOLO("yolov8s-worldv2.pt")
 # 危險物品 + 生活用品，全部在這裡
 model.set_classes([
     # --- 危險物品：武器 ---
