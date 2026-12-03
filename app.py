@@ -5,12 +5,34 @@ import io
 
 app = Flask(__name__)
 model = YOLO("yolov8s-worldv2.pt")
-# 你想要它認的東西，直接加在這裡，想加多少加多少
-model.set_classes(["person", "electric fan", "chair", "cup", "wine glass", "cell phone", "dog", "cat", "car", "knife", "fire extinguisher", "hospital bed", "wheelchair", "stretcher"])
+
+# 危險物品 + 生活用品，全部在這裡
+model.set_classes([
+    # --- 危險物品：武器 ---
+    "knife", "kitchen knife", "scissors", "gun", "pistol", "rifle", "bullet", "grenade", "bomb", "explosive",
+    # --- 危險物品：火跟電 ---
+    "fire", "flame", "lighter", "match", "candle", "gas cylinder", "gas tank", "gas stove", "electric wire", "power outlet", "battery", "lithium battery", "charger", "power bank",
+    # --- 危險物品：化學 ---
+    "chemical bottle", "spray can", "pesticide bottle", "bleach bottle", "alcohol bottle", "medicine bottle", "syringe", "needle",
+    # --- 危險物品：尖銳跟重物 ---
+    "glass bottle", "broken glass", "nail", "hammer", "screwdriver", "wrench", "saw", "axe",
+    # --- 生活：家電 ---
+    "electric fan", "air conditioner", "refrigerator", "microwave", "washing machine", "television", "computer", "laptop", "cell phone", "tablet", "electric kettle", "rice cooker", "vacuum cleaner",
+    # --- 生活：家具 ---
+    "chair", "table", "bed", "sofa", "cabinet", "desk", "lamp", "mirror", "door", "window", "curtain",
+    # --- 生活：廚房跟日常 ---
+    "cup", "wine glass", "bowl", "plate", "chopsticks", "spoon", "fork", "pot", "pan", "water bottle", "backpack", "umbrella", "shoes", "clothes", "towel", "toothbrush",
+    # --- 生活：人跟動物 ---
+    "person", "baby", "dog", "cat", "bird",
+    # --- 生活：交通跟戶外 ---
+    "car", "motorcycle", "bicycle", "helmet", "traffic cone",
+    # --- 醫護現場 ---
+    "wheelchair", "stretcher", "hospital bed", "IV stand", "oxygen tank", "fire extinguisher", "first aid kit", "bandage", "crutch", "mask", "gloves"
+])
 
 @app.route("/")
 def home():
-    return jsonify({"status": "ok", "service": "yolo-world", "mode": "open-vocab"})
+    return jsonify({"status": "ok", "service": "yolo-world", "classes": 100})
 
 @app.route("/detect", methods=["POST"])
 def detect():
