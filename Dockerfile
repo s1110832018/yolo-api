@@ -4,5 +4,5 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
-RUN python -c "from ultralytics import YOLO; YOLO('yolov8s-worldv2.pt')"
+RUN python -c "from ultralytics import YOLO; m=YOLO('yoloe-11s-seg.pt'); m.set_classes(['knife','lighter','electric fan'])"
 CMD ["gunicorn", "app:app", "--bind", "0.0.0.0:10000", "--timeout", "300", "--workers", "1"]
