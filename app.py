@@ -11,7 +11,7 @@ model = None
 def get_model():
     global model
     if model is None:
-        model = YOLO("yoloe-11s-seg.pt")
+	model = YOLO("yolov8s-worldv2.pt")
         model.set_classes([
             "knife", "kitchen knife", "scissors", "gun", "pistol", "rifle", "bullet", "grenade", "bomb", "explosive",
             "fire", "flame", "lighter", "match", "candle", "gas cylinder", "gas tank", "gas stove", "electric wire", "power outlet", "battery", "lithium battery", "charger", "power bank",
@@ -23,7 +23,7 @@ def get_model():
             "person", "baby", "dog", "cat", "bird",
             "car", "motorcycle", "bicycle", "helmet", "traffic cone",
             "wheelchair", "stretcher", "hospital bed", "IV stand", "oxygen tank", "fire extinguisher", "first aid kit", "bandage", "crutch", "mask", "gloves"
-        ])
+        ],clip_model="MobileCLIP-S0")
     return model
 
 @app.route("/")
