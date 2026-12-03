@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html><body>
+<h2>YOLO-World 測試</h2>
+<input type="file" id="f" accept="image/*">
+<button onclick="go()">辨識</button>
+<pre id="out"></pre>
+<script>
+async function go(){
+  const file = document.getElementById('f').files[0];
+  if(!file){ alert('先選一張照片'); return; }
+  const fd = new FormData();
+  fd.append('image', file);
+  document.getElementById('out').textContent = '辨識中...';
+  const res = await fetch('https://yolo-api-ysdd.onrender.com/detect', {method:'POST', body:fd});
+  const data = await res.json();
+  document.getElementById('out').textContent = JSON.stringify(data, null, 2);
+}
+</script>
+</body></html>
