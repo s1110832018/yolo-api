@@ -3,12 +3,13 @@ from flask_cors import CORS
 from ultralytics import YOLO
 from PIL import Image
 import io
+import os
 
 app = Flask(__name__)
 CORS(app)
 
-small_model = None
-big_model = None
+MODEL_TYPE = os.environ.get("MODEL_TYPE", "big")
+model = None
 
 CLASSES = [
     "knife", "kitchen knife", "scissors", "gun", "pistol", "rifle", "bullet", "grenade", "bomb", "explosive",
@@ -23,48 +24,26 @@ CLASSES = [
     "wheelchair", "stretcher", "hospital bed", "IV stand", "oxygen tank", "fire extinguisher", "first aid kit", "bandage", "crutch", "mask", "gloves"
 ]
 
-def get_small():
-    global small_model
-    if small_model is None:
-        small_model = YOLO("yolov8n.pt")
-    return small_model
-
-def get_big():
-    global big_model
-    if big_model is None:
-        big_model = YOLO("yolov8s-worldv2.pt")
-        big_model.set_classes(CLASSES, clip_model="MobileCLIP-S0")
-    return big_model
+def get_model():
+    global model
+    if model is None:
+        if MODEL_TYPE == "small":
+            model = YOLO("yolov8n.pt")
+        else:
+            model = YOLO("yolov8s-worldv2.pt")
+            model.set_classes(CLASSES, clip_model="MobileCLIP-S0")
+    return model
 
 @app.route("/")
 def home():
-    return jsonify({"status": "ok", "service": "yolo-small-big", "classes": 100})
+    return jsonify({"status": "ok", "service": "yolo-" + MODEL_TYPE, "classes": 100 if MODEL_TYPE == "big" else 80})
 
 @app.route("/detect", methods=["POST"])
 def detect():
     if "image" not in request.files:
         return jsonify({"error": "no image"}), 400
     img = Image.open(io.BytesIO(request.files["image"].read())).convert("RGB")
-    # 先試大腦
-    try:
-        m = get_big()
-        results = m(img, conf=0.5)
-        out = []
-        for r in results:
-            for box in r.boxes:
-                out.append({
-                    "label": m.names[int(box.cls[0])],
-                    "conf": round(float(box.conf[0]), 3),
-                    "box": [round(float(x), 1) for x in box.xyxy[0].tolist()],
-                    "source": "big"
-                })
-        # 大腦有認到，就直接回
-        if len(out) > 0:
-            return jsonify({"count": len(out), "detections": out, "fallback": False})
-    except Exception as e:
-        print("big failed, fallback to small:", e)
-    # 大腦炸了 / 沒認到，用小腦頂著
-    m = get_small()
+    m = get_model()
     results = m(img, conf=0.5)
     out = []
     for r in results:
@@ -73,6 +52,6 @@ def detect():
                 "label": m.names[int(box.cls[0])],
                 "conf": round(float(box.conf[0]), 3),
                 "box": [round(float(x), 1) for x in box.xyxy[0].tolist()],
-                "source": "small"
+                "source": MODEL_TYPE
             })
-    return jsonify({"count": len(out), "detections": out, "fallback": True})
+    return jsonify({"count": len(out), "detections": out, "source": MODEL_TYPE})
